@@ -1946,3 +1946,8 @@ a {
   .quick-stack-work-main, .quick-stack-supperpowers,
   .project-thumbnail, .card-content, .superpower-card { max-width: 100%; }
 }
+
+.hero-text-wrapper { margin-top: -3rem; }
+@media screen and (max-width: 767px) {
+  .hero-text-wrapper { margin-top: 0; }
+}
