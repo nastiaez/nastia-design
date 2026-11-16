@@ -1924,3 +1924,25 @@ a {
   width: 100%;
   height: 100%;
 }
+
+/* Preserve desktop alignment without carrying its fixed offset onto mobile. */
+.hero-greeting-wrapper { margin-left: 32.5rem; }
+@media screen and (max-width: 991px) {
+  .hero-greeting-wrapper { margin-left: 0; }
+}
+@media screen and (max-width: 767px) {
+  /* The Blab-specific rule must not exceed its centered parent container. */
+  .quick-stack-cards,
+  #w-node-_6af87513-1233-4929-a77d-blab00000001-095c25e3 {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+@media screen and (max-width: 479px) {
+  /* Retain the original 19rem layout and leave gutters on smaller phones. */
+  .container-large, .container-small, .container-nav {
+    max-width: min(19rem, calc(100% - 2rem));
+  }
+  .quick-stack-work-main, .quick-stack-supperpowers,
+  .project-thumbnail, .card-content, .superpower-card { max-width: 100%; }
+}
