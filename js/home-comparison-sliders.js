@@ -73,6 +73,10 @@
 
   const videos = [...document.querySelectorAll('video[data-scroll-reveal]')].map(image => {
     const title = image.closest('.quick-stack-cards')?.querySelector('.heading-2');
+    const transitionMs = 120;
+    let target = null;
+    let from = 0;
+    let startedAt = null;
     image.addEventListener('loadedmetadata', schedule);
     image.addEventListener('seeked', schedule);
     return {
@@ -80,12 +84,21 @@
       title,
       renderScroll() {
         if (!image.readyState || image.seeking || !Number.isFinite(image.duration)) return;
-        const progress = reducedMotion.matches ? 0 : scrollProgress(image, title);
-        // Cut between the clean endpoints so stopping mid-scroll never shows blended screens.
         const fps = 30;
         const lastFrame = Math.max(0, Math.round(image.duration * fps) - 1);
-        const time = progress >= 0.5 ? lastFrame / fps : 0;
+        const next = !reducedMotion.matches && scrollProgress(image, title) >= 0.5 ? lastFrame : 0;
+        const now = performance.now();
+        if (next !== target) {
+          from = Math.round(image.currentTime * fps);
+          startedAt = target === null || reducedMotion.matches ? null : now;
+          target = next;
+        }
+        // Crossing the scroll threshold triggers a brief animation that settles even if scrolling stops.
+        const elapsed = startedAt === null ? 1 : clamp((now - startedAt) / transitionMs, 0, 1);
+        const eased = elapsed * elapsed * (3 - 2 * elapsed);
+        const time = Math.round(from + (target - from) * eased) / fps;
         if (Math.abs(image.currentTime - time) > 0.01) image.currentTime = time;
+        if (elapsed < 1) schedule();
       }
     };
   });
