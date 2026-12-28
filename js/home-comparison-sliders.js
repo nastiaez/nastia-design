@@ -1,6 +1,18 @@
 (() => {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+  function scrollProgress(image, title) {
+    const rect = image.getBoundingClientRect();
+    const height = document.documentElement.clientHeight;
+    // Start when the media is fully visible (or as visible as it can get).
+    const scrolledSinceEntry = Math.max(0, height - rect.height) - rect.top;
+    // Finish when the chapter title reaches the top, with a fallback on short viewports.
+    const titleAlignedDistance = scrolledSinceEntry + (title?.getBoundingClientRect().top ?? 0);
+    const scrollDistance = title && titleAlignedDistance > 0 ? titleAlignedDistance : 0.25 * height;
+    return clamp(scrolledSinceEntry / scrollDistance, 0, 1);
+  }
+
   const sliders = [...document.querySelectorAll('.before-after-slider .image-container')].map(image => {
     const handle = image.querySelector('.slider-handle');
     const before = image.querySelector('.image-before');
@@ -54,34 +66,43 @@
           if (reset) setSplit(5);
           return;
         }
-        const rect = image.getBoundingClientRect();
-        const height = document.documentElement.clientHeight;
-        // Wait for the image bottom to enter. If the image cannot fit, start at maximum visibility.
-        const fullyVisibleTop = Math.max(0, height - rect.height);
-        const scrolledSinceEntry = fullyVisibleTop - rect.top;
-        // Finish when the chapter title reaches the top of the viewport, above the image.
-        const titleTop = title?.getBoundingClientRect().top;
-        const titleAlignedDistance = scrolledSinceEntry + (titleTop ?? 0);
-        // Very short viewports may not fit the title and whole image together.
-        const scrollDistance = title && titleAlignedDistance > 0 ? titleAlignedDistance : 0.25 * height;
-        const progress = clamp(scrolledSinceEntry / scrollDistance, 0, 1);
-        setSplit(95 - 90 * progress);
+        setSplit(95 - 90 * scrollProgress(image, title));
       }
     };
   });
+
+  const videos = [...document.querySelectorAll('video[data-scroll-reveal]')].map(image => {
+    const title = image.closest('.quick-stack-cards')?.querySelector('.heading-2');
+    image.addEventListener('loadedmetadata', schedule);
+    image.addEventListener('seeked', schedule);
+    return {
+      image,
+      title,
+      renderScroll() {
+        if (!image.readyState || image.seeking || !Number.isFinite(image.duration)) return;
+        const progress = reducedMotion.matches ? 0 : scrollProgress(image, title);
+        // Scrub the paused clip in either direction, without looping or autoplay.
+        const fps = 30;
+        const lastFrame = Math.max(0, Math.round(image.duration * fps) - 1);
+        const time = Math.round(progress * lastFrame) / fps;
+        if (Math.abs(image.currentTime - time) > 0.01) image.currentTime = time;
+      }
+    };
+  });
+  const reveals = [...sliders, ...videos];
 
   let frame = 0;
   let reset = true;
   function update() {
     frame = 0;
-    sliders.forEach(slider => slider.renderScroll(reset));
+    reveals.forEach(reveal => reveal.renderScroll(reset));
     reset = false;
   }
   function schedule() {
     if (!frame) frame = requestAnimationFrame(update);
   }
   const observer = new ResizeObserver(schedule);
-  sliders.forEach(({ image, title }) => {
+  reveals.forEach(({ image, title }) => {
     observer.observe(image);
     if (title) observer.observe(title);
   });

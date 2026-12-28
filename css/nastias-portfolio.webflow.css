@@ -1268,6 +1268,12 @@ a {
   object-position: 50% 50%;
 }
 
+:where(video).card-picture-pick {
+  width: 1156px;
+  max-width: 100%;
+  object-fit: fill;
+}
+
 @media screen and (max-width: 991px) {
   .card-content {
     padding-bottom: 1rem;
