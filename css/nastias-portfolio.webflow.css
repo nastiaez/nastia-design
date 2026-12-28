@@ -852,6 +852,10 @@ a {
   position: relative;
 }
 
+.superpower-card.is-scroll-peeking {
+  transform-style: preserve-3d;
+}
+
 .paragraph-big {
   font-family: var(--font--apfelgrotezk-mittel);
   color: var(--color--font);
