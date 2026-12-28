@@ -54,13 +54,11 @@
         }
         const rect = image.getBoundingClientRect();
         const height = document.documentElement.clientHeight;
-        const entryToCenter = (height + rect.height) / 2;
-        // On this scale, 0 is first visibility and 1 is when the image is centered.
-        // Start just before entry and finish early, over 80% of the original scroll distance.
-        const start = -0.08;
-        const end = 0.72;
-        const position = (height - rect.top) / entryToCenter;
-        const progress = clamp((position - start) / (end - start), 0, 1);
+        // Wait for the image bottom to enter. If the image cannot fit, start at maximum visibility.
+        const fullyVisibleTop = Math.max(0, height - rect.height);
+        // Keep the same travel distance and speed as the previous preview.
+        const scrollDistance = 0.4 * (height + rect.height);
+        const progress = clamp((fullyVisibleTop - rect.top) / scrollDistance, 0, 1);
         setSplit(95 - 90 * progress);
       }
     };
