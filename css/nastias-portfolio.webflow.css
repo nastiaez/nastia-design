@@ -1269,8 +1269,10 @@ a {
 }
 
 :where(video).card-picture-pick {
-  width: 1156px;
+  /* Match the original GIF’s proportions inside the centered thumbnail. */
+  height: 100%;
   max-width: 100%;
+  aspect-ratio: 1156 / 720;
   object-fit: fill;
 }
 
