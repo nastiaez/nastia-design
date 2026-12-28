@@ -303,52 +303,6 @@
     transform: translateY(-50%) rotate(45deg);
   }
 </style>
-                  <script>
-(function() {
-  const container = document.querySelector('.image-container');
-  const handle = document.getElementById('slider-handle');
-  const beforeImage = document.querySelector('.image-before');
-  if (!container || !handle || !beforeImage) return;
-  let isDragging = false;
-  function updateSlider(x) {
-    const rect = container.getBoundingClientRect();
-    const position = Math.max(0, Math.min(x - rect.left, rect.width));
-    const percentage = (position / rect.width) * 100;
-    handle.style.left = percentage + '%';
-    beforeImage.style.clipPath = `inset(0 ${100 - percentage}% 0 0)`;
-  }
-  handle.addEventListener('mousedown', function(e) {
-    isDragging = true;
-    e.preventDefault();
-  });
-  container.addEventListener('mousedown', function(e) {
-    isDragging = true;
-    updateSlider(e.clientX);
-  });
-  document.addEventListener('mousemove', function(e) {
-    if (!isDragging) return;
-    updateSlider(e.clientX);
-  });
-  document.addEventListener('mouseup', function() {
-    isDragging = false;
-  });
-  handle.addEventListener('touchstart', function(e) {
-    isDragging = true;
-    e.preventDefault();
-  });
-  container.addEventListener('touchstart', function(e) {
-    isDragging = true;
-    updateSlider(e.touches[0].clientX);
-  });
-  document.addEventListener('touchmove', function(e) {
-    if (!isDragging) return;
-    updateSlider(e.touches[0].clientX);
-  });
-  document.addEventListener('touchend', function() {
-    isDragging = false;
-  });
-})();
-</script>
                   <style>
 /* Hero Section Spacing */
 .before-after-slider {
@@ -511,30 +465,17 @@
     transform: translateY(-50%) rotate(45deg);
   }
 </style>
-                  <script>
-document.querySelectorAll('.before-after-slider').forEach(slider => {
-  const container = slider.querySelector('.image-container');
-  const handle = slider.querySelector('.slider-handle');
-  const beforeImage = slider.querySelector('.image-before');
-  if (!container || !handle || !beforeImage) return;
-  let isDragging = false;
-  function updateSlider(x) {
-    const rect = container.getBoundingClientRect();
-    const position = Math.max(0, Math.min(x - rect.left, rect.width));
-    const percentage = (position / rect.width) * 100;
-    handle.style.left = percentage + '%';
-    beforeImage.style.clipPath = `inset(0 ${100 - percentage}% 0 0)`;
+                  <style>
+  .before-after-slider .image-container {
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
   }
-  handle.addEventListener('mousedown', (e) => { isDragging = true; e.preventDefault(); });
-  container.addEventListener('mousedown', (e) => { isDragging = true; updateSlider(e.clientX); });
-  document.addEventListener('mousemove', (e) => { if (isDragging) updateSlider(e.clientX); });
-  document.addEventListener('mouseup', () => { isDragging = false; });
-  handle.addEventListener('touchstart', (e) => { isDragging = true; e.preventDefault(); });
-  container.addEventListener('touchstart', (e) => { isDragging = true; updateSlider(e.touches[0].clientX); });
-  document.addEventListener('touchmove', (e) => { if (isDragging) updateSlider(e.touches[0].clientX); });
-  document.addEventListener('touchend', () => { isDragging = false; });
-});
-</script>
+  @media (prefers-reduced-motion: no-preference) {
+    .before-after-slider .slider-handle { left: 95%; }
+    .before-after-slider .image-before { clip-path: inset(0 5% 0 0); }
+  }
+</style>
+                  <script src="js/home-comparison-sliders.js" defer></script>
                   <style>
 /* Hero Section Spacing */
 .before-after-slider {
