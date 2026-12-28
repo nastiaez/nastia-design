@@ -4,6 +4,7 @@
   const sliders = [...document.querySelectorAll('.before-after-slider .image-container')].map(image => {
     const handle = image.querySelector('.slider-handle');
     const before = image.querySelector('.image-before');
+    const title = image.closest('.quick-stack-cards')?.querySelector('.heading-2');
     let pointer = null;
 
     function setSplit(split) {
@@ -46,6 +47,7 @@
 
     return {
       image,
+      title,
       renderScroll(reset) {
         if (pointer) return;
         if (reducedMotion.matches) {
@@ -56,9 +58,13 @@
         const height = document.documentElement.clientHeight;
         // Wait for the image bottom to enter. If the image cannot fit, start at maximum visibility.
         const fullyVisibleTop = Math.max(0, height - rect.height);
-        // Keep the same travel distance and speed as the previous preview.
-        const scrollDistance = 0.4 * (height + rect.height);
-        const progress = clamp((fullyVisibleTop - rect.top) / scrollDistance, 0, 1);
+        const scrolledSinceEntry = fullyVisibleTop - rect.top;
+        // Finish when the chapter title reaches the top of the viewport, above the image.
+        const titleTop = title?.getBoundingClientRect().top;
+        const titleAlignedDistance = scrolledSinceEntry + (titleTop ?? 0);
+        // Very short viewports may not fit the title and whole image together.
+        const scrollDistance = title && titleAlignedDistance > 0 ? titleAlignedDistance : 0.25 * height;
+        const progress = clamp(scrolledSinceEntry / scrollDistance, 0, 1);
         setSplit(95 - 90 * progress);
       }
     };
@@ -75,7 +81,10 @@
     if (!frame) frame = requestAnimationFrame(update);
   }
   const observer = new ResizeObserver(schedule);
-  sliders.forEach(({ image }) => observer.observe(image));
+  sliders.forEach(({ image, title }) => {
+    observer.observe(image);
+    if (title) observer.observe(title);
+  });
   window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', schedule);
   window.addEventListener('load', schedule);
