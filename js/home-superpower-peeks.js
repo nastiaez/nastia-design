@@ -3,33 +3,36 @@
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const desktopHover = window.matchMedia('(min-width: 992px) and (hover: hover)');
-  const peeks = [...document.querySelectorAll('[data-scroll-peek]')].map(wrapper => ({
+  const peeks = [...document.querySelectorAll('[data-scroll-peek]')].map((wrapper, index) => ({
     wrapper,
     card: wrapper.querySelector('.superpower-card'),
     visibility: 0,
+    threshold: index === 0 ? 0.65 : 0.5,
     seen: false,
+    animation: null,
   }));
-  const visibilityThreshold = 0.65;
   const flipMs = 500;
   const holdMs = 2800;
   const duration = 2 * flipMs + holdMs;
   const easing = 'cubic-bezier(1, .015, 0, .927)'; // Same easing as the Webflow flip.
-  let active = null;
+  const staggerMs = flipMs + 100;
+  let nextStart = 0;
 
   function finish(peek) {
-    if (active !== peek) return;
-    active = null;
+    if (!peek.animation) return;
     peek.animation.cancel();
+    peek.animation = null;
     peek.card.classList.remove('is-scroll-peeking');
-    showNext();
   }
 
   function showNext() {
-    if (active || reducedMotion.matches || document.hidden) return;
-    const peek = peeks.find(item => !item.seen && item.visibility >= visibilityThreshold);
+    if (performance.now() < nextStart || reducedMotion.matches || document.hidden) return;
+    const peek = peeks.find(item => !item.seen && item.visibility >= item.threshold);
     if (!peek) return;
     peek.seen = true;
-    active = peek;
+    // Hand off after the opening flip, not after the first card's reading pause.
+    nextStart = performance.now() + staggerMs;
+    if (peeks.some(item => !item.seen)) setTimeout(showNext, staggerMs + 16);
     peek.card.classList.add('is-scroll-peeking');
     peek.animation = peek.card.animate([
       { transform: 'rotateY(0deg)', offset: 0, easing },
@@ -42,11 +45,12 @@
 
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
-      peeks.find(peek => peek.wrapper === entry.target).visibility = entry.intersectionRatio;
+      const peek = peeks.find(item => item.wrapper === entry.target);
+      peek.visibility = entry.intersectionRatio;
+      if (peek.visibility < 0.25) finish(peek);
     }
-    if (active && active.visibility < 0.25) finish(active);
-    else showNext();
-  }, { threshold: [0.25, visibilityThreshold] });
+    showNext();
+  }, { threshold: [0.25, ...new Set(peeks.map(peek => peek.threshold))] });
 
   peeks.forEach(peek => {
     observer.observe(peek.wrapper);
@@ -61,11 +65,11 @@
     peek.wrapper.addEventListener('click', useManually, { capture: true });
   });
   reducedMotion.addEventListener('change', () => {
-    if (reducedMotion.matches && active) finish(active);
+    if (reducedMotion.matches) peeks.forEach(finish);
     else showNext();
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && active) finish(active);
+    if (document.hidden) peeks.forEach(finish);
     else showNext();
   });
 })();
