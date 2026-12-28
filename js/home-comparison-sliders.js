@@ -54,8 +54,13 @@
         }
         const rect = image.getBoundingClientRect();
         const height = document.documentElement.clientHeight;
-        // Start as the image top crosses the viewport bottom; stop when the centers align.
-        const progress = clamp((height - rect.top) / ((height + rect.height) / 2), 0, 1);
+        const entryToCenter = (height + rect.height) / 2;
+        // On this scale, 0 is first visibility and 1 is when the image is centered.
+        // Start just before entry and finish early, over 80% of the original scroll distance.
+        const start = -0.08;
+        const end = 0.72;
+        const position = (height - rect.top) / entryToCenter;
+        const progress = clamp((position - start) / (end - start), 0, 1);
         setSplit(95 - 90 * progress);
       }
     };
