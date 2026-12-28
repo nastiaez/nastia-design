@@ -81,10 +81,10 @@
       renderScroll() {
         if (!image.readyState || image.seeking || !Number.isFinite(image.duration)) return;
         const progress = reducedMotion.matches ? 0 : scrollProgress(image, title);
-        // Scrub the paused clip in either direction, without looping or autoplay.
+        // Cut between the clean endpoints so stopping mid-scroll never shows blended screens.
         const fps = 30;
         const lastFrame = Math.max(0, Math.round(image.duration * fps) - 1);
-        const time = Math.round(progress * lastFrame) / fps;
+        const time = progress >= 0.5 ? lastFrame / fps : 0;
         if (Math.abs(image.currentTime - time) > 0.01) image.currentTime = time;
       }
     };
